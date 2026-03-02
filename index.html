@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Ujian Fisika - Kelas XI</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 10px;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+            max-width: 500px;
+            width: 100%;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            position: relative;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+        
+        .header h1 {
+            color: #333;
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+        
+        .header p {
+            color: #666;
+            font-size: 14px;
+        }
+        
+        .info-panel {
+            background: #f8f9fa;
+            padding: 10px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            font-size: 14px;
+        }
+        
+        .warning-badge {
+            background: #ff4757;
+            color: white;
+            padding: 3px 10px;
+            border-radius: 15px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        
+        .soal-item {
+            background: #fff;
+            border: 1px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+        
+        .soal-nomor {
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 8px;
+        }
+        
+        .soal-teks {
+            margin-bottom: 12px;
+            color: #333;
+            font-size: 15px;
+        }
+        
+        .pilihan {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        
+        .pilihan label {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 14px;
+        }
+        
+        .pilihan label:hover {
+            background: #f0f2ff;
+            border-color: #667eea;
+        }
+        
+        .pilihan input[type="radio"] {
+            width: 18px;
+            height: 18px;
+            accent-color: #667eea;
+        }
+        
+        .tombol-submit {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: transform 0.2s;
+        }
+        
+        .tombol-submit:active {
+            transform: scale(0.98);
+        }
+        
+        .tombol-submit:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.9);
+            z-index: 9999;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            max-width: 400px;
+            text-align: center;
+        }
+        
+        .modal-content h2 {
+            color: #ff4757;
+            margin-bottom: 15px;
+        }
+        
+        .modal-content p {
+            margin-bottom: 20px;
+            color: #333;
+        }
+        
+        .modal-content button {
+            padding: 10px 25px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+        
+        .hasil {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .hasil h2 {
+            color: #28a745;
+            margin-bottom: 15px;
+        }
+        
+        .nilai {
+            font-size: 48px;
+            font-weight: bold;
+            color: #667eea;
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+    <!-- Modal peringatan untuk pelanggaran -->
+    <div class="modal-overlay" id="warningModal">
+        <div class="modal-content">
+            <h2>⚠️ PERINGATAN!</h2>
+            <p id="warningMessage">Anda mencoba keluar dari halaman ujian. Ini akan dicatat sebagai pelanggaran!</p>
+            <button onclick="kembaliUjian()">Kembali ke Ujian</button>
+        </div>
+    </div>
+
+    <div class="container" id="ujianContainer">
+        <div class="header">
+            <h1>📚 UJIAN FISIKA</h1>
+            <p>Kelas XI - Gerak Lurus & Hukum Newton</p>
+            <div class="warning-badge" id="statusKeamanan">🔒 Mode Aman Aktif</div>
+        </div>
+        
+        <div class="info-panel">
+            <span id="timer">⏱️ 15:00</span>
+            <span id="pelanggaran">🚫 Pelanggaran: 0</span>
+        </div>
+        
+        <form id="formUjian">
+            <!-- Soal 1 -->
+            <div class="soal-item">
+                <div class="soal-nomor">Soal 1</div>
+                <div class="soal-teks">Sebuah mobil bergerak dengan kecepatan 20 m/s. Berapa jarak yang ditempuh setelah 5 detik?</div>
+                <div class="pilihan">
+                    <label><input type="radio" name="soal1" value="A"> A. 50 m</label>
+                    <label><input type="radio" name="soal1" value="B"> B. 100 m</label>
+                    <label><input type="radio" name="soal1" value="C"> C. 150 m</label>
+                    <label><input type="radio" name="soal1" value="D"> D. 200 m</label>
+                </div>
+            </div>
+            
+            <!-- Soal 2 -->
+            <div class="soal-item">
+                <div class="soal-nomor">Soal 2</div>
+                <div class="soal-teks">Benda bermassa 5 kg mengalami percepatan 2 m/s². Berapa gaya yang bekerja?</div>
+                <div class="pilihan">
+                    <label><input type="radio" name="soal2" value="A"> A. 5 N</label>
+                    <label><input type="radio" name="soal2" value="B"> B. 10 N</label>
+                    <label><input type="radio" name="soal2" value="C"> C. 15 N</label>
+                    <label><input type="radio" name="soal2" value="D"> D. 20 N</label>
+                </div>
+            </div>
+            
+            <!-- Soal 3 -->
+            <div class="soal-item">
+                <div class="soal-nomor">Soal 3</div>
+                <div class="soal-teks">Buah kelapa jatuh dari ketinggian 20 m. Jika g = 10 m/s², waktu jatuh adalah...</div>
+                <div class="pilihan">
+                    <label><input type="radio" name="soal3" value="A"> A. 1 s</label>
+                    <label><input type="radio" name="soal3" value="B"> B. 2 s</label>
+                    <label><input type="radio" name="soal3" value="C"> C. 3 s</label>
+                    <label><input type="radio" name="soal3" value="D"> D. 4 s</label>
+                </div>
+            </div>
+            
+            <!-- Soal 4 -->
+            <div class="soal-item">
+                <div class="soal-nomor">Soal 4</div>
+                <div class="soal-teks">Mobil direm dari 30 m/s hingga berhenti dalam 5 detik. Perlambatannya adalah...</div>
+                <div class="pilihan">
+                    <label><input type="radio" name="soal4" value="A"> A. 2 m/s²</label>
+                    <label><input type="radio" name="soal4" value="B"> B. 4 m/s²</label>
+                    <label><input type="radio" name="soal4" value="C"> C. 6 m/s²</label>
+                    <label><input type="radio" name="soal4" value="D"> D. 8 m/s²</label>
+                </div>
+            </div>
+            
+            <!-- Soal 5 -->
+            <div class="soal-item">
+                <div class="soal-nomor">Soal 5</div>
+                <div class="soal-teks">Benda diam kemudian bergerak dengan percepatan 4 m/s². Kecepatan setelah 3 detik adalah...</div>
+                <div class="pilihan">
+                    <label><input type="radio" name="soal5" value="A"> A. 8 m/s</label>
+                    <label><input type="radio" name="soal5" value="B"> B. 10 m/s</label>
+                    <label><input type="radio" name="soal5" value="C"> C. 12 m/s</label>
+                    <label><input type="radio" name="soal5" value="D"> D. 14 m/s</label>
+                </div>
+            </div>
+            
+            <button type="button" class="tombol-submit" onclick="kumpulJawaban()" id="btnKumpul">KUMPULKAN JAWABAN</button>
+        </form>
+        
+        <div class="hasil" id="hasilContainer">
+            <h2>✅ UJIAN SELESAI</h2>
+            <div class="nilai" id="nilaiAkhir">0</div>
+            <p id="pesanHasil"></p>
+            <button class="tombol-submit" onclick="location.reload()">Ujian Ulang</button>
+        </div>
+    </div>
+
+    <script>
+        // ===== SISTEM KEAMANAN =====
+        let jumlahPelanggaran = 0;
+        let ujianSedangBerlangsung = true;
+        let waktuMulai = Date.now();
+        let waktuTersisa = 900; // 15 menit dalam detik
+        
+        // 1. CEK VERSI HP ATAU KOMPUTER
+        function deteksiPerangkat() {
+            const userAgent = navigator.userAgent || navigator.vendor || window.opera;
+            
+            // Deteksi HP
+            if (/android|iphone|ipad|ipod|blackberry|iemobile|opera mini/i.test(userAgent.toLowerCase())) {
+                document.getElementById('statusKeamanan').innerHTML = '📱 Mode HP Terdeteksi - Keamanan Diperketat';
+                return 'mobile';
+            } else {
+                document.getElementById('statusKeamanan').innerHTML = '💻 Mode Desktop - Keamanan Standar';
+                return 'desktop';
+            }
+        }
+        
+        const tipePerangkat = deteksiPerangkat();
+        
+        // 2. KUNCI NAVIGASI (Back, Home, Swipe)
+        history.pushState(null, null, location.href);
+        window.onpopstate = function () {
+            if (ujianSedangBerlangsung) {
+                history.pushState(null, null, location.href);
+                catatPelanggaran('Mencoba tombol back');
+            }
+        };
+        
+        // 3. CEK KELUAR HALAMAN
+        document.addEventListener('visibilitychange', function() {
+            if (document.hidden && ujianSedangBerlangsung) {
+                catatPelanggaran('Meninggalkan tab ujian');
+            }
+        });
+        
+        window.addEventListener('blur', function() {
+            if (ujianSedangBerlangsung) {
+                catatPelanggaran('Beralih ke aplikasi lain');
+            }
+        });
+        
+        // 4. CEK GESTURE SWIPE (khusus HP)
+        let touchStartY = 0;
+        document.addEventListener('touchstart', function(e) {
+            touchStartY = e.touches[0].clientY;
+        });
+        
+        document.addEventListener('touchend', function(e) {
+            if (!ujianSedangBerlangsung) return;
+            
+            let touchEndY = e.changedTouches[0].clientY;
+            let swipeDistance = touchEndY - touchStartY;
+            
+            // Deteksi swipe dari atas (notification bar)
+            if (touchStartY < 50 && swipeDistance > 100) {
+                catatPelanggaran('Mencoba membuka notifikasi');
+            }
+            
+            // Deteksi swipe dari bawah (home/recents)
+            let windowHeight = window.innerHeight;
+            if (touchStartY > windowHeight - 50 && swipeDistance < -100) {
+                catatPelanggaran('Mencoba gesture home');
+            }
+        });
+        
+        // 5. DETEKSI FULLSCREEN
+        function cekFullscreen() {
+            if (!ujianSedangBerlangsung) return;
+            
+            if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+                catatPelanggaran('Keluar mode layar penuh');
+                // Paksa kembali fullscreen (khusus desktop)
+                if (tipePerangkat === 'desktop') {
+                    document.documentElement.requestFullscreen().catch(e => {});
+                }
+            }
+        }
+        
+        setInterval(cekFullscreen, 1000);
+        
+        // 6. DETEKSI INSPECT ELEMENT / DEVTOOLS
+        setInterval(function() {
+            if (!ujianSedangBerlangsung) return;
+            
+            const start = performance.now();
+            debugger; // Ini akan terdeteksi jika devtools terbuka
+            const end = performance.now();
+            
+            if (end - start > 100) {
+                catatPelanggaran('Mencoba membuka developer tools');
+            }
+        }, 3000);
+        
+        // 7. FUNGSI CATAT PELANGGARAN
+        function catatPelanggaran(jenis) {
+            if (!ujianSedangBerlangsung) return;
+            
+            jumlahPelanggaran++;
+            document.getElementById('pelanggaran').innerHTML = `🚫 Pelanggaran: ${jumlahPelanggaran}`;
+            
+            // Tampilkan modal peringatan
+            const modal = document.getElementById('warningModal');
+            document.getElementById('warningMessage').textContent = `⚠️ Pelanggaran: ${jenis}. Ini adalah pelanggaran ke-${jumlahPelanggaran}.`;
+            modal.style.display = 'flex';
+            
+            // Getar jika HP (opsional)
+            if (tipePerangkat === 'mobile' && window.navigator.vibrate) {
+                window.navigator.vibrate(500);
+            }
+            
+            // Jika 3 pelanggaran, otomatis kumpulkan
+            if (jumlahPelanggaran >= 3) {
+                alert('ANDA TELAH MELAKUKAN 3 PELANGGARAN! Jawaban akan otomatis dikumpulkan.');
+                kumpulJawaban(true);
+            }
+        }
+        
+        window.kembaliUjian = function() {
+            document.getElementById('warningModal').style.display = 'none';
+        }
+        
+        // 8. TIMER UJIAN
+        function updateTimer() {
+            if (!ujianSedangBerlangsung) return;
+            
+            let menit = Math.floor(waktuTersisa / 60);
+            let detik = waktuTersisa % 60;
+            document.getElementById('timer').innerHTML = `⏱️ ${menit}:${detik.toString().padStart(2, '0')}`;
+            
+            if (waktuTersisa <= 0) {
+                alert('WAKTU HABIS! Jawaban akan otomatis dikumpulkan.');
+                kumpulJawaban(true);
+            }
+            
+            waktuTersisa--;
+        }
+        
+        setInterval(updateTimer, 1000);
+        
+        // 9. FUNGSI KUMPUL JAWABAN
+        window.kumpulJawaban = function(otomatis = false) {
+            if (!ujianSedangBerlangsung) return;
+            
+            ujianSedangBerlangsung = false;
+            
+            // Kunci jawaban
+            const kunci = {
+                soal1: 'B', // 100 m
+                soal2: 'B', // 10 N
+                soal3: 'B', // 2 s
+                soal4: 'C', // 6 m/s²
+                soal5: 'C'  // 12 m/s
+            };
+            
+            // Hitung nilai
+            let benar = 0;
+            for (let i = 1; i <= 5; i++) {
+                const jawaban = document.querySelector(`input[name="soal${i}"]:checked`);
+                if (jawaban && jawaban.value === kunci[`soal${i}`]) {
+                    benar++;
+                }
+            }
+            
+            let nilai = (benar / 5) * 100;
+            
+            // Tampilkan hasil
+            document.getElementById('formUjian').style.display = 'none';
+            document.getElementById('hasilContainer').style.display = 'block';
+            document.getElementById('nilaiAkhir').innerHTML = nilai;
+            
+            let pesan = '';
+            if (otomatis) {
+                pesan = `⏰ Waktu habis/pelanggaran. Nilai: ${nilai}`;
+            } else {
+                pesan = `✅ Ujian selesai. Nilai: ${nilai}`;
+            }
+            
+            if (jumlahPelanggaran > 0) {
+                pesan += ` (${jumlahPelanggaran} pelanggaran tercatat)`;
+            }
+            
+            document.getElementById('pesanHasil').innerHTML = pesan;
+            
+            // Kirim ke server (simulasi)
+            const hasilUjian = {
+                nama: 'Syaiful Hamid',
+                kelas: 'XI',
+                nilai: nilai,
+                pelanggaran: jumlahPelanggaran,
+                jawaban: {
+                    soal1: document.querySelector('input[name="soal1"]:checked')?.value || '-',
+                    soal2: document.querySelector('input[name="soal2"]:checked')?.value || '-',
+                    soal3: document.querySelector('input[name="soal3"]:checked')?.value || '-',
+                    soal4: document.querySelector('input[name="soal4"]:checked')?.value || '-',
+                    soal5: document.querySelector('input[name="soal5"]:checked')?.value || '-'
+                }
+            };
+            
+            console.log('Data terkirim:', hasilUjian);
+        }
+        
+        // 10. MULAI FULLSCREEN OTOMATIS (khusus desktop)
+        if (tipePerangkat === 'desktop') {
+            document.addEventListener('click', function() {
+                if (!document.fullscreenElement) {
+                    document.documentElement.requestFullscreen().catch(e => {});
+                }
+            }, { once: true });
+        }
+        
+        // 11. CEK APLIKASI LAIN (khusus HP Android via visibilitas)
+        setInterval(function() {
+            if (!ujianSedangBerlangsung) return;
+            
+            if (document.hidden) {
+                catatPelanggaran('Berpindah aplikasi');
+            }
+        }, 2000);
+        
+        // 12. CEK KONEKSI INTERNET
+        window.addEventListener('offline', function() {
+            if (ujianSedangBerlangsung) {
+                alert('KONEKSI TERPUTUS! Segera sambungkan kembali.');
+            }
+        });
+        
+        console.log('✅ Sistem ujian siap dengan keamanan tertinggi');
+    </script>
+</body>
+</html>
